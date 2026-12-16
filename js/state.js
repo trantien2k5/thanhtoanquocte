@@ -82,7 +82,7 @@
 
   var DEFAULT_PREFS = {
     theme: 'light',
-    fontSize: 16,
+    fontSize: 18,
     viewMode: 'single',
     // Cài đặt Luyện Tập Thông Minh
     practiceCount: 0, // 0 = Liên tục vô tận (100x speed)
@@ -310,11 +310,12 @@
       st.session.secondsElapsed += 1;
       var dur = (st.session.config.durationMinutes || 0) * 60;
       var timerEl = document.getElementById('quiz-timer-pill');
-      if (timerEl) {
-        var rem = dur > 0 ? Math.max(0, dur - st.session.secondsElapsed) : null;
-        timerEl.innerHTML = TTQT.ICONS.clock + ' ' + TTQT.fmtTime(rem !== null ? rem : st.session.secondsElapsed);
-        timerEl.className = 'timer-pill tabular-nums' + (rem === null ? '' : rem <= 180 ? ' danger' : rem <= 600 ? ' warn' : '');
-      }
+      var timerXsEl = document.getElementById('quiz-timer-pill-xs');
+      var rem = dur > 0 ? Math.max(0, dur - st.session.secondsElapsed) : null;
+      var tHtml = TTQT.ICONS.clock + ' ' + TTQT.fmtTime(rem !== null ? rem : st.session.secondsElapsed);
+      var tClass = 'timer-pill tabular-nums' + (rem === null ? '' : rem <= 180 ? ' danger' : rem <= 600 ? ' warn' : '');
+      if (timerEl) { timerEl.innerHTML = tHtml; timerEl.className = tClass + ' hide-xs'; }
+      if (timerXsEl) { timerXsEl.innerHTML = tHtml; timerXsEl.className = tClass; }
       if (st.session.secondsElapsed % 5 === 0) {
         writeJSON(KEYS.IN_PROGRESS, st.session);
       }

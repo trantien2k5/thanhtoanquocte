@@ -50,6 +50,13 @@
 
     TTQT.saveSessionProgress();
     TTQT.render();
+
+    if (sess.config.mode === 'practice' && !ok) {
+      var expBox = document.querySelector('.explanation-box');
+      if (expBox && expBox.scrollIntoView) {
+        expBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
   }
 
   TTQT.render = function () {
@@ -529,7 +536,7 @@
       TTQT.render();
     }
     else if (act === 'toggle-calc') { st.showCalc = !st.showCalc; TTQT.render(); }
-    else if (act === 'cycle-font') { var sz = [15, 16, 18]; st.prefs.fontSize = sz[(sz.indexOf(st.prefs.fontSize || 16) + 1) % sz.length]; TTQT.savePrefs(); TTQT.render(); }
+    else if (act === 'cycle-font') { var sz = [16, 18, 20]; st.prefs.fontSize = sz[(sz.indexOf(st.prefs.fontSize || 18) + 1) % sz.length]; TTQT.savePrefs(); TTQT.render(); }
     else if (act === 'toggle-view') { st.prefs.viewMode = (st.prefs.viewMode || 'single') === 'single' ? 'all' : 'single'; TTQT.savePrefs(); TTQT.render(); }
     else if (act === 'ask-submit') { clearAutoAdvance(); st.showMobilePalette = false; st.showSubmitModal = true; TTQT.render(); }
     else if (act === 'close-submit') { if (!stop || el.classList.contains('btn')) { st.showSubmitModal = false; TTQT.render(); } }

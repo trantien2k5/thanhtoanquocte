@@ -424,9 +424,40 @@
 
     if (pool.length === 0) return [];
     var scored = scorePool(pool, {});
-    var picked = scored.slice(0, Math.min(count, scored.length)).map(function (it) {
-      return Object.assign({}, it.q, { aiReason: it.reason });
+
+    // Đảm bảo nhóm Lỗ hổng (sai) và Sắp quên luôn giữ được suất ưu tiên thực thụ (không bị pool lớn lấn át)
+    var stats = getQStats();
+    var now = Date.now();
+    var weakScored = [];
+    var dueScored = [];
+    var otherScored = [];
+
+    scored.forEach(function (it) {
+      var s = stats[it.q.uid];
+      if (s && s.seen > 0 && s.streak === 0 && s.wrong > 0) weakScored.push(it);
+      else if (s && s.seen > 0 && calcRetention(s, now) < 0.75) dueScored.push(it);
+      else otherScored.push(it);
     });
+
+    var pickedMap = {};
+    var pickedList = [];
+    function pushScored(arr, maxTake) {
+      var taken = 0;
+      for (var i = 0; i < arr.length && pickedList.length < count && taken < maxTake; i++) {
+        var q = arr[i].q;
+        if (!pickedMap[q.uid]) {
+          pickedMap[q.uid] = true;
+          pickedList.push(Object.assign({}, q, { aiReason: arr[i].reason }));
+          taken += 1;
+        }
+      }
+    }
+
+    pushScored(weakScored, Math.max(1, Math.ceil(count * 0.35)));
+    pushScored(dueScored, Math.ceil(count * 0.25));
+    pushScored(otherScored, count - pickedList.length);
+    if (pickedList.length < count) pushScored(scored, count - pickedList.length);
+    var picked = pickedList;
 
     // Sắp xếp xen kẽ tải nhận thức (không dồn 3 câu nặng liên tiếp)
     var light = picked.filter(function (q) { return !q.isHeavy; });

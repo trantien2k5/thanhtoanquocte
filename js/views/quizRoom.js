@@ -97,28 +97,32 @@
       }
 
       var retireBtn = sess.config.isSmartPractice
-        ? '<button class="btn btn-sm btn-secondary" data-action="retire-current" title="Đã thuộc câu này — ẩn khỏi hàng đợi (Phím K)">' + ICONS.check + '<span class="hide-xs">Đã thuộc</span></button>'
+        ? '<button class="btn btn-sm btn-secondary" style="padding:4px 8px;min-height:32px" data-action="retire-current" title="Đã thuộc câu này — ẩn khỏi hàng đợi (Phím K)">' + ICONS.check + '<span class="hide-xs">Đã thuộc</span></button>'
         : '';
 
       return (
         '<div id="quiz-q-' + idx + '" class="card q-card" style="scroll-margin-top:84px">' +
           '<div class="q-card-head">' +
-            '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px">' +
-              '<span class="badge badge-indigo" style="font-size:12.5px">' + (isCont ? 'Câu ' + (idx + 1) : 'Câu ' + (idx + 1) + ' / ' + qs.length) + '</span>' +
-              '<span class="badge badge-slate">Chương ' + q.chapter + '</span>' +
-              '<span class="badge ' + tierCls + '">' + esc(q.tierLabel) + '</span>' +
-              (smartTag ? '<span class="badge ' + smartTag.cls + '">' + esc(smartTag.label) + '</span>' : '') +
+            '<div class="q-head-row">' +
+              '<div class="q-head-badges">' +
+                '<span class="badge badge-indigo" style="font-size:12px">' + (isCont ? 'Câu ' + (idx + 1) : 'Câu ' + (idx + 1) + ' / ' + qs.length) + '</span>' +
+                '<span class="badge badge-slate">Chương ' + q.chapter + '</span>' +
+                '<span class="badge ' + tierCls + '">' + esc(q.tierLabel) + '</span>' +
+              '</div>' +
+              '<div class="q-head-actions">' +
+                retireBtn +
+                '<button class="btn btn-sm btn-secondary" data-flag="' + idx + '" style="padding:4px 8px;min-height:32px;' + (isFl ? 'border-color:#f59e0b;color:#d97706;background:var(--warning-soft)' : '') + '">' + (isFl ? ICONS.flagFill : ICONS.flag) + '<span class="hide-xs">' + (isFl ? 'Đã cắm cờ' : 'Cắm cờ') + '</span></button>' +
+                '<button class="icon-btn" style="width:32px;height:32px;' + (isBm ? 'border-color:var(--warning);color:var(--warning)' : '') + '" data-bm="' + esc(q.uid) + '" title="Đánh dấu sao">' + (isBm ? ICONS.bookmarkFill : ICONS.bookmark) + '</button>' +
+              '</div>' +
             '</div>' +
-            '<div style="display:flex;align-items:center;gap:6px">' +
-              retireBtn +
-              '<button class="btn btn-sm btn-secondary" data-flag="' + idx + '" style="' + (isFl ? 'border-color:#f59e0b;color:#d97706;background:var(--warning-soft)' : '') + '">' + (isFl ? ICONS.flagFill : ICONS.flag) + '<span class="hide-xs">' + (isFl ? 'Đã cắm cờ' : 'Cắm cờ') + '</span></button>' +
-              '<button class="icon-btn" style="width:34px;height:34px;' + (isBm ? 'border-color:var(--warning);color:var(--warning)' : '') + '" data-bm="' + esc(q.uid) + '" title="Đánh dấu sao">' + (isBm ? ICONS.bookmarkFill : ICONS.bookmark) + '</button>' +
-            '</div>' +
+            (smartTag ? '<div style="width:100%"><span class="badge ' + smartTag.cls + '">' + esc(smartTag.label) + '</span></div>' : '') +
           '</div>' +
           '<div class="q-card-body">' +
-            '<div class="q-text">' + esc(q.question) + '</div>' +
-            '<div class="opt-list">' + optsHtml + '</div>' +
-            fbHtml +
+            '<div class="q-card-content">' +
+              '<div class="q-text">' + esc(q.question) + '</div>' +
+              '<div class="opt-list">' + optsHtml + '</div>' +
+              fbHtml +
+            '</div>' +
           '</div>' +
         '</div>'
       );
@@ -235,32 +239,46 @@
 
     var mobileDrawer = st.showMobilePalette ?
       '<div class="drawer-backdrop" data-action="close-mpalette"><div class="drawer-sheet" data-stop="true">' +
-        '<div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="icon-btn" data-action="close-mpalette">' + ICONS.x + '</button></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            (isCont ? '<button class="btn btn-sm ' + (st.prefs.practiceAutoNext ? 'btn-soft' : 'btn-secondary') + '" data-action="toggle-autonext">' + ICONS.zap + ' Tự chuyển: ' + (st.prefs.practiceAutoNext ? 'Bật' : 'Tắt') + '</button>' : '') +
+            '<button class="btn btn-sm btn-secondary" data-action="cycle-font">' + ICONS.type + ' Cỡ chữ</button>' +
+            '<button class="btn btn-sm btn-secondary" data-action="toggle-theme">' + (st.prefs.theme === 'dark' ? ICONS.sun + ' Sáng' : ICONS.moon + ' Tối') + '</button>' +
+          '</div>' +
+          '<button class="icon-btn" data-action="close-mpalette">' + ICONS.x + '</button>' +
+        '</div>' +
         buildPalette() +
       '</div></div>' : '';
 
     var progressPct = isCont ? mastery.pct : (ansCount / qs.length * 100);
     var subInfo = isCont
-      ? 'Liên tục ∞ • ' + ansCount + ' câu • Phủ ' + mastery.pct + '% ngân hàng'
+      ? 'Liên tục ∞ • ' + ansCount + ' câu • Phủ ' + mastery.pct + '%'
       : (isPrac ? 'Luyện tập' : 'Thi thử') + ' • ' + ansCount + '/' + qs.length + ' câu';
 
     return (
       '<div class="exam-room-shell' + (viewMode === 'single' ? ' is-single' : '') + '">' +
         '<header class="exam-topbar"><div class="container exam-topbar-inner">' +
-          '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
-            '<button class="btn btn-secondary btn-sm" data-action="pause-exit" title="Lưu tiến độ và về trang chính">' + ICONS.pause + '<span class="hide-xs">Lưu & Thoát</span></button>' +
-            '<div style="min-width:0"><div style="font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(sess.examTitle) + '</div>' +
-            '<div style="font-size:12px;color:var(--text-muted)">' + subInfo + '</div></div>' +
+          '<div class="exam-topbar-row1">' +
+            '<div class="exam-topbar-left-tools">' +
+              '<button class="btn btn-secondary btn-sm" data-action="pause-exit" title="Lưu tiến độ và về trang chính">' + ICONS.pause + '<span>Lưu</span><span class="hide-xs"> &amp; Thoát</span></button>' +
+              '<div class="show-xs-flex"><div id="quiz-timer-pill-xs" class="timer-pill tabular-nums' + tCls + '">' + ICONS.clock + ' ' + TTQT.fmtTime(rem !== null ? rem : sess.secondsElapsed) + '</div></div>' +
+              '<div class="hide-xs" style="min-width:0"><div style="font-weight:800;font-size:14.5px;white-space:nowrap">' + esc(sess.examTitle) + '</div>' +
+              '<div style="font-size:12px;color:var(--text-muted)">' + subInfo + '</div></div>' +
+            '</div>' +
+            '<div class="exam-topbar-right-tools">' +
+              (sess.config.antiCheat ? '<span class="badge ' + (sess.tabSwitches ? 'badge-red' : 'badge-slate') + ' hide-xs">' + ICONS.shield + ' Rời tab: ' + sess.tabSwitches + '</span>' : '') +
+              (isCont ? '<button class="btn btn-sm ' + (st.prefs.practiceAutoNext ? 'btn-soft' : 'btn-secondary') + ' hide-xs" data-action="toggle-autonext" title="Tự động qua câu mới sau 0.7s khi chọn đúng">' + ICONS.zap + ' Tự chuyển: ' + (st.prefs.practiceAutoNext ? 'Bật' : 'Tắt') + '</button>' : '') +
+              '<div id="quiz-timer-pill" class="timer-pill tabular-nums hide-xs' + tCls + '">' + ICONS.clock + ' ' + TTQT.fmtTime(rem !== null ? rem : sess.secondsElapsed) + '</div>' +
+              '<button class="icon-btn ' + (st.showCalc ? 'active' : '') + '" data-action="toggle-calc" title="Máy tính bỏ túi">' + ICONS.calc + '</button>' +
+              '<button class="icon-btn hide-xs" data-action="cycle-font" title="Cỡ chữ">' + ICONS.type + '</button>' +
+              (!isCont ? '<button class="icon-btn hide-xs" data-action="toggle-view" title="Đổi kiểu xem">' + (viewMode === 'single' ? ICONS.list : ICONS.grid) + '</button>' : '') +
+              '<button class="icon-btn hide-xs" data-action="toggle-theme" title="Sáng/Tối">' + (st.prefs.theme === 'dark' ? ICONS.sun : ICONS.moon) + '</button>' +
+              '<button class="btn btn-primary btn-sm" data-action="ask-submit">' + ICONS.send + ' <span>' + (isCont ? 'Tổng kết' : 'Nộp bài') + '</span></button>' +
+            '</div>' +
           '</div>' +
-          '<div style="display:flex;align-items:center;gap:7px;flex-shrink:0">' +
-            (sess.config.antiCheat ? '<span class="badge ' + (sess.tabSwitches ? 'badge-red' : 'badge-slate') + '">' + ICONS.shield + ' Rời tab: ' + sess.tabSwitches + '</span>' : '') +
-            (isCont ? '<button class="btn btn-sm ' + (st.prefs.practiceAutoNext ? 'btn-soft' : 'btn-secondary') + ' hide-xs" data-action="toggle-autonext" title="Tự động qua câu mới sau 0.7s khi chọn đúng">' + ICONS.zap + ' Tự chuyển: ' + (st.prefs.practiceAutoNext ? 'Bật' : 'Tắt') + '</button>' : '') +
-            '<div id="quiz-timer-pill" class="timer-pill tabular-nums' + tCls + '">' + ICONS.clock + ' ' + TTQT.fmtTime(rem !== null ? rem : sess.secondsElapsed) + '</div>' +
-            '<button class="icon-btn ' + (st.showCalc ? 'active' : '') + '" data-action="toggle-calc" title="Máy tính bỏ túi">' + ICONS.calc + '</button>' +
-            '<button class="icon-btn hide-xs" data-action="cycle-font" title="Cỡ chữ">' + ICONS.type + '</button>' +
-            (!isCont ? '<button class="icon-btn" data-action="toggle-view" title="Đổi kiểu xem">' + (viewMode === 'single' ? ICONS.list : ICONS.grid) + '</button>' : '') +
-            '<button class="icon-btn hide-xs" data-action="toggle-theme" title="Sáng/Tối">' + (st.prefs.theme === 'dark' ? ICONS.sun : ICONS.moon) + '</button>' +
-            '<button class="btn btn-primary btn-sm" data-action="ask-submit">' + ICONS.send + ' <span>' + (isCont ? 'Tổng kết' : 'Nộp bài') + '</span></button>' +
+          '<div class="show-xs exam-topbar-row2">' +
+            '<span style="font-weight:700;color:var(--text-primary)">' + esc(sess.examTitle) + '</span>' +
+            '<span class="badge badge-slate" style="font-size:11px;padding:2px 8px">' + (isCont ? (ansCount + ' câu • Phủ ' + mastery.pct + '%') : (ansCount + '/' + qs.length + ' câu')) + '</span>' +
           '</div>' +
         '</div>' +
         '<div class="progress-track" style="height:3px;border-radius:0"><div class="progress-fill" style="width:' + progressPct + '%;border-radius:0"></div></div></header>' +

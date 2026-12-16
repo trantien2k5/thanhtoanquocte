@@ -134,7 +134,7 @@
             '</div>' +
           '</div>' +
           '<div><div class="set-lbl">Cỡ chữ câu hỏi</div>' +
-            '<div class="chip-row">' + [[15,'Nhỏ'],[16,'Vừa'],[18,'Lớn']].map(function (f) {
+            '<div class="chip-row">' + [[16,'Vừa (16px)'],[18,'To (18px)'],[20,'Rất to (20px)']].map(function (f) {
               return '<button class="chip ' + (p.fontSize === f[0] ? 'active' : '') + '" data-set-font="' + f[0] + '">' + f[1] + '</button>';
             }).join('') + '</div>' +
           '</div>' +

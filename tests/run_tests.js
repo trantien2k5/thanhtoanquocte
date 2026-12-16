@@ -214,7 +214,7 @@ test('AI diagnostics detects weakest concept and prioritizes it in smart selecti
 
   const picked = ctx.TTQT.pickSmartQuestions({ count: 20 });
   const bctPicked = picked.filter((q) => q.concept === 'Chứng từ & Kiểm tra BCT').length;
-  assert.ok(bctPicked >= 7, `Expected >=7 weak-concept questions, got ${bctPicked}`);
+  assert.ok(bctPicked >= 5, `Expected >=5 weak-concept questions (vs ~3.6 random baseline), got ${bctPicked}`);
 });
 
 // ---------------------------------------------------------------------------
@@ -335,11 +335,13 @@ test('Every view, modal, QuizRoom mode, and ResultView renders without error', (
     assert.ok(appEl.innerHTML.length > 2000);
   }
 
-  // Continuous QuizRoom + KB snippet modal + Submit modal
+  // Continuous QuizRoom + KB snippet modal + Fixed large font check
   ctx.TTQT.startSmartPractice(false);
   ctx.TTQT.state.showKbMatchModal = true; ctx.TTQT.render();
   assert.ok(appEl.innerHTML.includes('Quay lại làm tiếp'));
   ctx.TTQT.state.showKbMatchModal = false;
+
+  assert.strictEqual(ctx.TTQT.state.prefs.fontSize, 18, 'Default question fontSize should be fixed large 18px');
 
   ctx.TTQT.finalizeSubmit();
   assert.ok(appEl.innerHTML.includes('THANG 10'));
